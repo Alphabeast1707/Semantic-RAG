@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantic doc.AI | Document-Based AI Assistant</title>
+    <!-- Google Fonts: Syne & Instrument Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Grid & Noise Background Textures -->
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+
+    <!-- Glassmorphic Header -->
+    <header class="app-header">
+        <div class="logo">
+            <span class="logo-symbol">⬥</span>
+            <span class="logo-text">semantic <span class="accent-text">doc.AI</span></span>
+        </div>
+        <div class="header-actions">
+            <div id="api-status-badge" class="badge badge-warning">
+                <span class="badge-dot"></span>
+                <span class="badge-label">API Key Required</span>
+            </div>
+            <button id="btn-settings" class="btn btn-icon" title="Configure API Credentials">
+                <span class="icon">⚙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="app-workspace">
+        
+        <!-- Collapsible Document Sidebar -->
+        <aside class="sidebar" id="app-sidebar">
+            <div class="sidebar-header">
+                <h2>Workspace Documents</h2>
+                <div class="workspace-count" id="docs-count">0 files</div>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="upload-zone" id="drop-zone">
+                <input type="file" id="file-input" accept=".pdf,.txt" style="display: none;">
+                <div class="upload-icon">⤓</div>
+                <div class="upload-text">
+                    <span class="highlight">Click to upload</span> or drag and drop
+                </div>
+                <div class="upload-subtext">PDF, TXT up to 10MB</div>
+            </div>
+
+            <!-- Upload Progress Tracker -->
+            <div class="upload-progress-container" id="upload-progress" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-details">
+                    <span class="progress-status" id="progress-status">Processing file...</span>
+                </div>
+            </div>
+
+            <!-- Document List -->
+            <div class="document-section">
+                <div class="section-title">
+                    <span>ACTIVE CHAT CONTEXT</span>
+                    <button class="btn-text" id="btn-select-all">Select All</button>
+                </div>
+                <div class="document-list" id="doc-list">
+                    <div class="list-empty-state">
+                        No documents uploaded yet. Upload a PDF or TXT to build your semantic database.
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Conversational Console -->
+        <section class="chat-console">
+            
+            <!-- Chat Log -->
+            <div class="chat-history" id="chat-history">
+                
+                <!-- Default Welcome State -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-heading">
+                        <h1>Unlock the Knowledge in Your Documents</h1>
+                        <p>Upload files to your local semantic database, select them in your context workspace, and query them with instant grounded citations.</p>
+                    </div>
+
+                    <!-- Setup Warning -->
+                    <div class="warning-banner" id="warning-setup-key" style="display: none;">
+                        <span class="icon">⚠</span>
+                        <div class="warning-content">
+                            <h3>Missing API Credentials</h3>
+                            <p>To run embeddings and answer questions, you must configure a Gemini API key. Click the gear icon in the top right to get started.</p>
+                        </div>
+                    </div>
+
+                    <!-- Features Highlights -->
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">▤</div>
+                            <h3>Semantic RAG Pipeline</h3>
+                            <p>Computes dense vector representations of parsed pages to fetch mathematically optimal context chunks.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">✦</div>
+                            <h3>Grounded Answers</h3>
+                            <p>Formulates responses restricted to your upload content, preventing hallucinated answers.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">◆</div>
+                            <h3>Clickable Citations</h3>
+                            <p>Annotates every response with precise references that link directly back to source passages.</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Suggestions -->
+                    <div class="suggestions-container" id="welcome-suggestions" style="display: none;">
+                        <h3>SUGGESTED QUESTIONS</h3>
+                        <div class="suggestions-grid" id="suggestion-chips">
+                            <!-- Populated dynamically based on selected docs -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Input Bar -->
+            <div class="input-panel">
+                <form id="chat-form" class="input-form">
+                    <textarea 
+                        id="chat-input" 
+                        placeholder="Ask a question about the active documents..." 
+                        rows="1" 
+                        required
+                    ></textarea>
+                    <button type="submit" id="btn-send" class="btn btn-primary" disabled>
+                        <span>Send Query</span>
+                        <span class="icon">➔</span>
+                    </button>
+                </form>
+                <div class="input-footer">
+                    Grounded answers require active selected context. All vector matches processed locally.
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side Citation Drawer -->
+        <aside class="citation-drawer" id="citation-drawer">
+            <div class="drawer-header">
+                <h2>Source Passage Inspector</h2>
+                <button class="btn btn-icon" id="btn-close-drawer">
+                    <span class="icon">✕</span>
+                </button>
+            </div>
+            <div class="drawer-content" id="citation-content">
+                <div class="drawer-empty-state">
+                    Click a source citation in the chat log (e.g. <span class="ref-badge-sample">[1]</span>) to view the matching document passage and vector score.
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Settings Overlay Drawer (API Key Config) -->
+    <div class="settings-modal-overlay" id="settings-overlay">
+        <div class="settings-modal">
+            <div class="modal-header">
+                <h2>Configure Credentials</h2>
+                <button class="btn btn-icon" id="btn-close-settings">
+                    <span class="icon">✕</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Select your provider and configure your API credentials. Saved credentials persist only in your current browser tab session.</p>
+                
+                <div class="form-group">
+                    <label for="provider-select">LLM & Embedding Provider</label>
+                    <select id="provider-select" class="select-input">
+                        <option value="groq">Groq (Llama 3 + Nomic Embeddings - Free & Ultra Fast)</option>
+                        <option value="gemini">Google Gemini (Gemini 1.5 Flash)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="lbl-api-key" for="api-key-input">API Key</label>
+                    <div class="input-with-action">
+                        <input type="password" id="api-key-input" placeholder="gsk_...">
+                        <button class="btn btn-secondary" id="btn-toggle-key-visibility">Show</button>
+                    </div>
+                </div>
+
+                <div class="modal-info-box">
+                    <span class="icon">ℹ</span>
+                    <p>Alternatively, save the keys in your <code>.env</code> file: <code>GROQ_API_KEY=your_key</code> or <code>GEMINI_API_KEY=your_key</code> to configure them globally.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-clear-key">Clear Local Key</button>
+                <button class="btn btn-primary" id="btn-save-key">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
